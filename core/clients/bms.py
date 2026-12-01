@@ -193,6 +193,14 @@ SAMPLE_VALUES = {
 # empty AGENTS means "do not replace the agent" (same as GCK).
 AGENTS = {}
 
+# The agents the manager can choose in Step 3 instead of the sample's agent (owner's request, 2026-12-01:
+# "change the clearing agent depending on what the client wants"). "As the sample shows" stays the default,
+# and "Another agent" lets the manager type one (e.g. SAS). Business contacts, allowed in git by the owner.
+AGENT_CHOICES = [
+    {"company": "MALABAR RDC", "name": "Pacafic", "mobile": "+243 995 527 463"},
+    {"company": "Cargo Congo", "name": "Benjamin", "mobile": "+243 853 288 730"},
+]
+
 # Prices: read from the uploaded sample each time (owner's request, 2026-10-29), e.g. coal $65 and freight
 # line 1 $83 in YS-BMS09-003. Coal stays editable on screen. DEFAULT_PRICES below are only used until a
 # sample is read.

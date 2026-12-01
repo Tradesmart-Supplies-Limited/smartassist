@@ -112,7 +112,10 @@ class Job:
         self.source = settings.SOURCE_CLIENT if self.client.CLIENT_TONNAGE is not None else settings.SOURCE_EXCEL
         self.fixed_tonnage_input = 40.0
         self.fixed_packages_input = 40
-        self.agent_choices = {}             # border -> agent chosen by the manager
+        self.agent_choices = {}             # border -> agent chosen by the manager (clients with AGENTS)
+        # Step 3 DRC clearance agent (clients with AGENT_CHOICES, e.g. BMS): "sample", "0", "1", ... or "other"
+        self.agent_mode = "sample"
+        self.other_agent = {"company": "", "name": "", "mobile": ""}
 
     @staticmethod
     def price_name(item):
@@ -244,6 +247,20 @@ class Job:
     def date_text(self):
         return format_date(self.doc_date)
 
+    def agent_available(self):
+        """True when the sample has a DRC clearance agent block that can be replaced."""
+        return bool(getattr(self.client, "AGENT_CHOICES", None) and self.template
+                    and self.template.get("agent_spots"))
+
+    def chosen_agent(self):
+        """The agent chosen in Step 3 ({"company", "name", "mobile"}), or None for "as the sample shows"."""
+        if not self.agent_available() or self.agent_mode == "sample":
+            return None
+        if self.agent_mode == "other":
+            typed = {k: v.strip() for k, v in self.other_agent.items()}
+            return typed if all(typed.values()) else None
+        return self.client.AGENT_CHOICES[int(self.agent_mode)]
+
     def agent_options(self):
         """The agents the manager may choose for an unknown border: {label: agent}."""
         return {f"{a['name']} ({a['mobile']}), as for {border.title()}": a for border, a in self.client.AGENTS.items()}
@@ -267,7 +284,10 @@ class Job:
             tonnage = truck.tonnage if tonnage_from_excel else fixed_tonnage
             packages = truck.packages if packages_from_excel else fixed_packages
             total = ""
-            agent = agent_for_border(truck.border, client) or self.agent_choices.get(truck.border)
+            if client.AGENTS:
+                agent = agent_for_border(truck.border, client) or self.agent_choices.get(truck.border)
+            else:
+                agent = self.chosen_agent()          # None = the agent stays as the sample shows it
             if truck.errors:
                 status = "SKIPPED: " + "; ".join(truck.errors)
             elif client.AGENTS and agent is None:
@@ -285,7 +305,9 @@ class Job:
                 "Status": status, "Row": truck.row, "S/N": serial, "Invoice No.": truck.invoice_no,
                 "Driver": truck.driver, "Passport": truck.passport, "Horse": truck.horse,
                 "Trailer 1": truck.trailer1, "Trailer 2": truck.trailer2, "Border": truck.border,
-                "Clearance agent": agent["name"] if agent else ("as in the sample" if not client.AGENTS else ""),
+                "Clearance agent": (f"{agent['company']} ({agent['name']})" if agent and agent.get("company")
+                                    else agent["name"] if agent
+                                    else "as in the sample" if not client.AGENTS else ""),
                 "Tonnage": two_decimals(tonnage) if tonnage is not None else truck.tonnage_text,
                 "Packages": str(packages) if packages is not None else truck.packages_text,
                 "Invoice total": total,

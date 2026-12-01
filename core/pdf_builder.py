@@ -83,10 +83,11 @@ def agent_for_border(border, client):
 def document_values(truck, tonnage, packages, date_text, prices, freight1, freight2, agent=None, *, client):
     """Every text that goes into one truck's PDF, as {key: text}.
 
-    agent: the clearance agent ({"name", "mobile"}), only for clients whose agent follows the exit border
+    agent: the clearance agent ({"name", "mobile"}), for clients whose agent follows the exit border
     (a non-empty client.AGENTS). If not given, it follows the truck's border; a border without a known agent
     must be confirmed by the manager first. Clients without AGENTS (BMS since 2026-10-29, and GCK) keep the
-    agent exactly as their sample shows it.
+    agent exactly as their sample shows it, unless an agent with a "company" is given: that is the agent the
+    manager chose in Step 3 (BMS, owner's request 2026-12-01) and it replaces the sample's three agent lines.
     """
     if client.AGENTS:
         agent = agent or agent_for_border(truck.border, client)
@@ -113,6 +114,10 @@ def document_values(truck, tonnage, packages, date_text, prices, freight1, freig
         "total": "$" + two_decimals(total),
     }
     if client.AGENTS:
+        values["agent_contact"] = "Contact person :" + agent["name"]
+        values["agent_mobile"] = "Mobile :" + agent["mobile"]
+    elif agent and agent.get("company"):
+        values["agent_company"] = agent["company"]
         values["agent_contact"] = "Contact person :" + agent["name"]
         values["agent_mobile"] = "Mobile :" + agent["mobile"]
     for name in prices:
@@ -249,8 +254,52 @@ def _read_sample(source, client, spot_list):
         return problems, None
     for page in base:
         page.apply_redactions(images=0, graphics=0)   # 0 = leave pictures and lines alone
-    return [], {"base": base.tobytes(garbage=4, deflate=True), "spots": spots, "sample": sample,
-                "client": client.ID}
+    template = {"base": base.tobytes(garbage=4, deflate=True), "spots": spots, "sample": sample,
+                "client": client.ID, "agent_spots": [], "agent_text": []}
+    _find_agent(template)
+    return [], template
+
+
+def _find_agent(template):
+    """The DRC clearance agent's 3 lines on the road manifest (company, "Contact person :", "Mobile :").
+
+    They are found under the heading "DRC Clearance Agent", whatever the look, so the manager can replace
+    them with another agent in Step 3. Without such a block the agent simply stays as the sample shows it.
+    Adds "agent_spots", "agent_text" and "base_without_agent" (the base with those 3 lines removed).
+    """
+    doc = pymupdf.open(stream=template["base"], filetype="pdf")
+    page = doc[0]
+    spans = [s for s in _page_spans(page) if s["text"].strip()]
+    heading = next((s for s in spans if "DRC Clearance Agent" in s["text"]), None)
+    if heading is None:
+        return
+    below = sorted((s for s in spans if 2 < s["bbox"][1] - heading["bbox"][1] < 60
+                    and abs((s["bbox"][0] + s["bbox"][2]) / 2 - (heading["bbox"][0] + heading["bbox"][2]) / 2) < 60),
+                   key=lambda s: s["bbox"][1])
+    if len(below) < 3:
+        return
+    company, contact, mobile = below[:3]
+    if not (re.match(r"Contact person\s*:", contact["text"].strip()) and re.match(r"Mobile\s*:", mobile["text"].strip())):
+        return
+    agent_spots = []
+    for key, span in (("agent_company", company), ("agent_contact", contact), ("agent_mobile", mobile)):
+        x0, y0, x1, y1 = span["bbox"]
+        left, right = _cell_edges(page, span)
+        centre = (x0 + x1) / 2
+        colour = span["color"]
+        agent_spots.append({
+            "page": 0, "key": key, "align": "centre", "centre": centre, "right": x1,
+            "baseline": span["origin"][1], "size": span["size"], "bold": bool(span["flags"] & 16),
+            "colour": ((colour >> 16) / 255, ((colour >> 8) & 255) / 255, (colour & 255) / 255),
+            "max_width": 2 * (min(centre - left, right - centre) - CELL_PADDING), "cell": (left, right),
+            "suffix": span["text"][len(span["text"].rstrip()):],
+        })
+        middle = (y0 + y1) / 2
+        page.add_redact_annot(pymupdf.Rect(x0 + 0.2, middle - 1, x1 - 0.2, middle + 1), fill=False)
+    page.apply_redactions(images=0, graphics=0)
+    template["agent_spots"] = agent_spots
+    template["agent_text"] = [s["text"].strip() for s in (company, contact, mobile)]
+    template["base_without_agent"] = doc.tobytes(garbage=4, deflate=True)
 
 
 # ---------- writing one truck ----------
@@ -263,9 +312,13 @@ def fitted_size(font, text, size, max_width):
 
 def build_pdf(template, values):
     """Write one truck's values into the template. Returns the PDF as bytes."""
-    doc = pymupdf.open(stream=template["base"], filetype="pdf")
+    spots, base = template["spots"], template["base"]
+    if "agent_company" in values and template.get("agent_spots"):
+        # The manager chose an agent in Step 3: start from the copy without the sample's agent lines.
+        spots, base = spots + template["agent_spots"], template["base_without_agent"]
+    doc = pymupdf.open(stream=base, filetype="pdf")
     ready = set()                 # (page, bold) pairs whose font is already on the page
-    for spot in template["spots"]:
+    for spot in spots:
         text = values[spot["key"]] + spot["suffix"]
         if not text.strip():
             continue

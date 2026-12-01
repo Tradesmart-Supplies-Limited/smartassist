@@ -63,9 +63,14 @@ Things learned while building:
 ## Fields replaced
 - Page 1: manifest no. and file ref (both = invoice no.), loaded date, package count, quantity "40.00 MT",
   exit border, horse, trailer 1, trailer 2 ("NIL" if none), driver, passport.
-  The DRC clearance agent (company, contact person, mobile) is NOT replaced: it stays exactly as the uploaded
-  sample shows it (owner, 2026-10-29; `bms.AGENTS = {}`). Until then it was chosen by exit border
-  (MOKAMBO = Pacafic, SAKANIA = Oscar Levite, "MALABAR RDC" fixed).
+  The DRC clearance agent (company, contact person, mobile) stays as the uploaded sample shows it
+  (owner, 2026-10-29; `bms.AGENTS = {}`) UNLESS the manager picks another one in Step 3 (owner, 2026-12-01):
+  `bms.AGENT_CHOICES` (MALABAR RDC / Pacafic / +243 995 527 463, Cargo Congo / Benjamin / +243 853 288 730)
+  or "Another agent" typed (company, contact, mobile; e.g. SAS). `pdf_builder._find_agent` finds the 3 lines
+  under the heading "DRC Clearance Agent" (any look) and keeps `base_without_agent`; `build_pdf` uses it only
+  when `values` has `agent_company`. `Job.agent_mode` = "sample" / "0".. / "other", `Job.chosen_agent()`.
+  Without a choice the output is unchanged (BMS regression passes). Before 2026-10-29 the agent was chosen
+  by exit border (MOKAMBO = Pacafic, SAKANIA = Oscar Levite, "MALABAR RDC" fixed).
 - Page 2: invoice date, invoice no.; top row horse, trailer 1, driver; truck-detail row driver, horse,
   trailer 1, trailer 2; bags "40.00"; four lines (coal, freight 1, freight 2, insurance) each with
   quantity "40.00 MT", price "$70.00", amount "$2,800.00"; total. Freight wording is editable
@@ -178,7 +183,7 @@ Things learned while building:
   `resource()` finds assets inside the .exe. Tests: `tests\test_job.py` (invented data).
 - `desktop_app.py`: the Tkinter window only (redraws from the Job's state on every change; Step 3
   typing is checked 0.5 s after the last key; Generate runs in a thread). Colours only from
-  `assets\theme.toml` via `core\theme.py` (VERSION "2.2"; keep it equal to AppVersion in installer.iss). Hidden test options: `SmartAssist.exe --check`
+  `assets\theme.toml` via `core\theme.py` (VERSION "2.3"; keep it equal to AppVersion in installer.iss). Hidden test options: `SmartAssist.exe --check`
   (writes SmartAssist_check.txt to %TEMP%) and `--build <bms|gck> <sample> <excel> <folder>`.
 - `packaging\`: `make_icon.py` (PNG-in-ICO, no Pillow), `smartassist.spec` (PyInstaller one-folder, excludes
   streamlit/pyarrow), `installer.iss` (per-user install, no admin), `build_installer.bat` (tests -> icon ->
@@ -199,8 +204,8 @@ Things learned while building:
   approved packages). Streamlit is still installed in `.venv\` but no longer used.
 - `samples\` and `output\` are git-ignored. Real driver names, passports and phone numbers must never
   appear in committed files or tests.
-  (Until 2026-10-29 `core\clients\bms.py` held the two clearance agents' names and numbers, allowed by the
-  owner; since the agent follows the sample they are no longer in the code, only in git history.)
+  Exception (owner's decisions 2026-10-14 and 2026-12-01): the clearance agents' business names and numbers in
+  `core\clients\bms.py` (`AGENT_CHOICES`).
 - Out of scope: other layouts than the clients' own, editable consignee/consignor.
 - Only make changes that were asked for. Plain, readable code with short comments (the owner is a beginner).
 

@@ -471,6 +471,9 @@ class App(tk.Tk):
         prices = job.decimal_prices()
         source = job.quantities()[4]
         summary = f"Date {job.date_text()} · coal ${prices['coal']} · {source.split(' (')[0]}" if done else ""
+        chosen = job.chosen_agent()
+        if done and chosen:
+            summary += f" · DRC agent {chosen['company']} ({chosen['name']})"
         tiles = tk.Frame(self.body, bg=C["page"])
         tiles.pack(fill="x", pady=(6, 0))
         self.tiles = tiles
@@ -530,10 +533,51 @@ class App(tk.Tk):
                     ttk.Entry(cell, textvariable=var, width=14).pack(anchor="w")
                     var.trace_add("write", lambda *a: self.inputs_changed())
                     self.vars[key] = var
+        if getattr(client, "AGENT_CHOICES", None):
+            self.draw_agent_choice(inner)
         self.step3_error = tk.Frame(inner, bg=C["card"])
         self.step3_error.pack(fill="x")
         if self.input_error:
             self.message(self.step3_error, "error", self.input_error)
+
+    def draw_agent_choice(self, inner):
+        """Step 3: the DRC clearance agent on the road manifest (owner's request, 2026-12-01)."""
+        job = self.job
+        self.label(inner, "🏢  DRC clearance agent (road manifest)", 11, True, fill="x", pady=(12, 4))
+        if not job.agent_available():
+            self.label(inner, "This sample has no DRC clearance agent block to replace, so the agent stays as the "
+                              "sample shows it.", 9, color=C["muted"], wrap=1100, fill="x")
+            return
+        company, contact, mobile = job.template["agent_text"]
+        options = [("sample", f"As the sample shows: {company} · {contact} · {mobile}")]
+        options += [(str(n), f"{a['company']} · Contact person: {a['name']} · Mobile: {a['mobile']}")
+                    for n, a in enumerate(job.client.AGENT_CHOICES)]
+        options.append(("other", "Another agent (type the company, contact person and mobile below)"))
+        mode = tk.StringVar(value=job.agent_mode)
+        for value, text in options:
+            ttk.Radiobutton(inner, text=text, value=value, variable=mode,
+                            command=lambda: self.set_agent_mode(mode.get())).pack(anchor="w")
+        if job.agent_mode == "other":
+            typed = tk.Frame(inner, bg=C["card"])
+            typed.pack(fill="x", pady=(6, 0))
+            for n, (key, label, example) in enumerate([("company", "Company", "e.g. SAS"),
+                                                       ("name", "Contact person", "name only"),
+                                                       ("mobile", "Mobile", "e.g. +243 ...")]):
+                cell = tk.Frame(typed, bg=C["card"])
+                cell.grid(row=0, column=n, sticky="ew", padx=(0, 12))
+                typed.columnconfigure(n, weight=1, uniform="agent")
+                self.label(cell, f"{label} ({example})", 9, color=C["gray"], fill="x")
+                var = tk.StringVar(value=job.other_agent[key])
+                ttk.Entry(cell, textvariable=var).pack(fill="x")
+                var.trace_add("write", lambda *a: self.inputs_changed())
+                self.vars["agent_" + key] = var
+        self.label(inner, "The chosen agent replaces the company, contact person and mobile under "
+                          "'DRC Clearance Agent' on every truck's road manifest.", 9, color=C["muted"],
+                   wrap=1100, fill="x", pady=(4, 0))
+
+    def set_agent_mode(self, mode):
+        self.job.agent_mode = mode
+        self.draw()
 
     def set_source(self, source):
         self.job.source = source
@@ -563,6 +607,13 @@ class App(tk.Tk):
                     raise ValueError
             except ValueError:
                 return "Type the fixed tonnage (at least 0.01) and a whole number of packages (at least 1)."
+        if job.agent_mode == "other" and job.agent_available():
+            typed = ({key: vars_["agent_" + key].get() for key in ("company", "name", "mobile")}
+                     if "agent_company" in vars_ else dict(job.other_agent))
+            if not all(value.strip() for value in typed.values()):
+                return "Type the other agent's company, contact person and mobile (all three are needed)."
+            if store:
+                job.other_agent = typed
         if store:
             job.doc_date, job.prices["coal"] = day, coal
             job.freight1, job.freight2 = vars_["freight1"].get(), vars_["freight2"].get()
