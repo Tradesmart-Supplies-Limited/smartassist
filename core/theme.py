@@ -8,4 +8,4 @@ with open(resource("assets", "theme.toml"), "rb") as _f:
     COLORS = tomllib.load(_f)["colors"]
 
 FONT = "Segoe UI"                 # Windows' own font: nothing to download or install
-VERSION = "2.4"                   # 2.0 desktop; 2.1 flat ZIP; 2.2 BMS follows the sample; 2.3/2.4 agent choice (BMS/GCK)
+VERSION = "2.5"                   # 2.0 desktop; 2.1 flat ZIP; 2.2 BMS follows the sample; 2.5 agent choice (BMS and GCK)

@@ -10,7 +10,7 @@ SmartAssist is a normal Windows program (a desktop window). It works on this com
 is sent to the internet, and every figure is copied from the Excel or calculated by the program.
 
 ## Installing it on a laptop (once)
-1. Copy the installer (for example `SmartAssist_Setup_2.4.exe`) to the laptop (shared folder, USB stick or a private link) and
+1. Copy the installer (for example `SmartAssist_Setup_2.5.exe`) to the laptop (shared folder, USB stick or a private link) and
    double-click it.
 2. If Windows says "Windows protected your PC": click **More info → Run anyway** (the program is not
    digitally signed).
