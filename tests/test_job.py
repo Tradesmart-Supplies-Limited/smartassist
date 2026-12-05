@@ -191,9 +191,15 @@ def test_agent_choice_in_step_3():
     assert job.check().jobs[0][1]["agent_company"] == "SAS"
 
 
-def test_agent_choice_needs_an_agent_block_and_is_bms_only():
+def test_agent_choice_needs_an_agent_block():
     job = ready_job()                                   # pretend sample without an agent block
     job.agent_mode = "0"
     assert not job.agent_available() and job.chosen_agent() is None
     assert "agent_company" not in job.check().jobs[0][1]
-    assert not getattr(Job("gck").client, "AGENT_CHOICES", None)
+
+
+def test_bms_and_gck_offer_the_same_agents():
+    # Owner's requests 2026-12-01 (BMS) and 2026-12-05 (GCK); S.A.S CLEARING is in the list.
+    bms_agents, gck_agents = Job("bms").client.AGENT_CHOICES, Job("gck").client.AGENT_CHOICES
+    assert bms_agents == gck_agents
+    assert [a["company"] for a in bms_agents] == ["MALABAR RDC", "Cargo Congo", "S.A.S CLEARING"]

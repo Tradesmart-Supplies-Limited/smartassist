@@ -145,3 +145,23 @@ def test_gck_pdf_values_match_its_excel():
     sample_page1 = " ".join(pymupdf.open(GCK_PDFS[0])[0].get_text().split())
     agent_line = sample_page1[sample_page1.index("Contact person :"):][:30]
     assert agent_line in pages[0]                                  # agent kept as the sample shows it
+
+
+# ---------- GCK: DRC clearance agent chosen in Step 3 (owner's request, 2026-12-05) ----------
+
+@needs_gck
+def test_gck_agent_can_be_chosen_in_step_3():
+    from core.job import Job
+    job = Job("gck")
+    assert job.load_sample("sample.pdf", open(GCK_PDFS[0], "rb").read()).ok
+    assert job.load_excel("order.xlsx", open(GCK_EXCELS[0], "rb").read()).ok
+    assert job.agent_available()
+    sample_agent = job.template["agent_text"]
+    first = job.generate(job.check().jobs[:1])["files"][0][1]          # default: as the sample shows
+    page1 = " ".join(pymupdf.open(stream=first, filetype="pdf")[0].get_text().split())
+    assert all(line in page1 for line in sample_agent)
+    job.agent_mode = "0"                                                # MALABAR RDC · Pacafic
+    chosen = job.generate(job.check().jobs[:1])["files"][0][1]
+    page1 = " ".join(pymupdf.open(stream=chosen, filetype="pdf")[0].get_text().split())
+    assert "MALABAR RDC" in page1 and "Contact person :Pacafic" in page1 and "Mobile :+243 995 527 463" in page1
+    assert sample_agent[0] not in page1

@@ -10,7 +10,7 @@ SmartAssist is a normal Windows program (a desktop window). It works on this com
 is sent to the internet, and every figure is copied from the Excel or calculated by the program.
 
 ## Installing it on a laptop (once)
-1. Copy the installer (for example `SmartAssist_Setup_2.3.exe`) to the laptop (shared folder, USB stick or a private link) and
+1. Copy the installer (for example `SmartAssist_Setup_2.4.exe`) to the laptop (shared folder, USB stick or a private link) and
    double-click it.
 2. If Windows says "Windows protected your PC": click **More info → Run anyway** (the program is not
    digitally signed).
@@ -88,17 +88,17 @@ The inspection report is the same for every truck, so you choose it **once**:
 The report itself is never changed: its pages are copied as they are. Without a saved report there is
 nothing to save, so keep each client's report saved.
 
-## DRC clearance agent (BMS)
+## DRC clearance agent (BMS and GCK)
 The agent on the road manifest (company, contact person and mobile, under "DRC Clearance Agent") is
-chosen in **Step 3 → DRC clearance agent**:
+chosen in **Step 3 → DRC clearance agent**, for BMS and for GCK:
 - **As the sample shows** (the default): the agent printed on the sample you chose is kept.
 - **MALABAR RDC** · Contact person Pacafic · Mobile +243 995 527 463
 - **Cargo Congo** · Contact person Benjamin · Mobile +243 853 288 730
-- **Another agent**: type the company (for example SAS), the contact person and the mobile; all three
-  are needed.
-The chosen agent is written on every truck's road manifest, in both BMS looks. The "Clearance agent"
-column of the data check shows it. To add an agent to the list, edit `AGENT_CHOICES` in
-`core\clients\bms.py`. If a sample has no "DRC Clearance Agent" block, there is nothing to replace and
+- **S.A.S CLEARING** · Contact person Benjamin · Mobile +243 853 288 730
+- **Another agent**: type the company, the contact person and the mobile; all three are needed.
+The chosen agent is written on every truck's road manifest (both BMS looks and GCK). The "Clearance
+agent" column of the data check shows it. To add an agent to the list, edit `DRC_AGENTS` in
+`core\clients\agents.py` (one list for both clients). If a sample has no "DRC Clearance Agent" block, there is nothing to replace and
 the agent stays as the sample shows it.
 
 ## How the figures are worked out

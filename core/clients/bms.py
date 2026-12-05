@@ -16,6 +16,8 @@ Each spot is (page, x, y, key, align).
 """
 from decimal import Decimal
 
+from core.clients.agents import DRC_AGENTS
+
 ID = "bms"
 NAME = "BMS"
 DESCRIPTION = "Kitwe → BMS · 40.00 MT and 40 packages per truck · prices and agent as the sample shows"
@@ -194,12 +196,8 @@ SAMPLE_VALUES = {
 AGENTS = {}
 
 # The agents the manager can choose in Step 3 instead of the sample's agent (owner's request, 2026-12-01:
-# "change the clearing agent depending on what the client wants"). "As the sample shows" stays the default,
-# and "Another agent" lets the manager type one (e.g. SAS). Business contacts, allowed in git by the owner.
-AGENT_CHOICES = [
-    {"company": "MALABAR RDC", "name": "Pacafic", "mobile": "+243 995 527 463"},
-    {"company": "Cargo Congo", "name": "Benjamin", "mobile": "+243 853 288 730"},
-]
+# "change the clearing agent depending on what the client wants"). The list is shared with GCK.
+AGENT_CHOICES = DRC_AGENTS
 
 # Prices: read from the uploaded sample each time (owner's request, 2026-10-29), e.g. coal $65 and freight
 # line 1 $83 in YS-BMS09-003. Coal stays editable on screen. DEFAULT_PRICES below are only used until a
