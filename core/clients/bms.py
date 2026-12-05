@@ -16,6 +16,8 @@ Each spot is (page, x, y, key, align).
 """
 from decimal import Decimal
 
+from core.clients.agents import DRC_AGENTS
+
 ID = "bms"
 NAME = "BMS"
 DESCRIPTION = "Kitwe → BMS · 40.00 MT and 40 packages per truck · prices and agent as the sample shows"
@@ -192,6 +194,10 @@ SAMPLE_VALUES = {
 # 2026-10-29). Until then it was chosen by exit border (MOKAMBO = Pacafic, SAKANIA = Oscar Levite); an
 # empty AGENTS means "do not replace the agent" (same as GCK).
 AGENTS = {}
+
+# The agents the manager can choose in Step 3 instead of the sample's agent (owner's request, 2026-12-01:
+# "change the clearing agent depending on what the client wants"). The list is shared with GCK.
+AGENT_CHOICES = DRC_AGENTS
 
 # Prices: read from the uploaded sample each time (owner's request, 2026-10-29), e.g. coal $65 and freight
 # line 1 $83 in YS-BMS09-003. Coal stays editable on screen. DEFAULT_PRICES below are only used until a

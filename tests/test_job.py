@@ -172,3 +172,34 @@ def test_excel_of_another_client_asks_first():
     assert not step.ok and step.other_client == "bms" and "looks like a BMS file" in step.warning
     assert job.sheet is None                                         # nothing is used before the manager answers
     assert job.choose_sheet(next(iter(job.raw_sheets)), confirmed_other_client=True).ok
+
+
+def test_agent_choice_in_step_3():
+    job = Job("bms")
+    sample = make_pretend_sample(agent=("TEST AGENT ONE", "Contact person :Person One", "Mobile :+000 111 111 111"))
+    assert job.load_sample("sample.pdf", sample).ok and job.load_excel("order.xlsx", excel([truck(1)])).ok
+    assert job.agent_available() and job.agent_mode == "sample" and job.chosen_agent() is None
+    assert job.check().rows[0]["Clearance agent"] == "as in the sample"
+    job.agent_mode = "0"                                # MALABAR RDC · Pacafic
+    values = job.check().jobs[0][1]
+    assert (values["agent_company"], values["agent_contact"]) == ("MALABAR RDC", "Contact person :Pacafic")
+    assert job.check().rows[0]["Clearance agent"] == "MALABAR RDC (Pacafic)"
+    job.agent_mode = "other"
+    job.other_agent = {"company": "SAS", "name": "", "mobile": "+000"}
+    assert job.chosen_agent() is None                   # all three boxes are needed
+    job.other_agent["name"] = "Test Person"
+    assert job.check().jobs[0][1]["agent_company"] == "SAS"
+
+
+def test_agent_choice_needs_an_agent_block():
+    job = ready_job()                                   # pretend sample without an agent block
+    job.agent_mode = "0"
+    assert not job.agent_available() and job.chosen_agent() is None
+    assert "agent_company" not in job.check().jobs[0][1]
+
+
+def test_bms_and_gck_offer_the_same_agents():
+    # Owner's requests 2026-12-01 (BMS) and 2026-12-05 (GCK); S.A.S CLEARING is in the list.
+    bms_agents, gck_agents = Job("bms").client.AGENT_CHOICES, Job("gck").client.AGENT_CHOICES
+    assert bms_agents == gck_agents
+    assert [a["company"] for a in bms_agents] == ["MALABAR RDC", "Cargo Congo", "S.A.S CLEARING"]

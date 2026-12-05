@@ -182,3 +182,52 @@ def test_a_value_in_the_wrong_format_is_refused():
     from conftest import make_pretend_sample
     with pytest.raises(LayoutError, match="quantity"):
         load_template(make_pretend_sample({"quantity": "forty tonnes"}), layout)
+
+
+# ---------- DRC clearance agent chosen in Step 3 (owner's request, 2026-12-01) ----------
+AGENT_IN_SAMPLE = ("TEST AGENT ONE", "Contact person :Person One", "Mobile :+000 111 111 111")
+
+
+def page1_text(template, values):
+    return " ".join(pymupdf.open(stream=build_pdf(template, values), filetype="pdf")[0].get_text().split())
+
+
+def test_agent_block_is_found_under_its_heading():
+    from conftest import make_pretend_sample
+    template = load_template(make_pretend_sample(agent=AGENT_IN_SAMPLE), layout)
+    assert template["agent_text"] == list(AGENT_IN_SAMPLE)
+    assert [spot["key"] for spot in template["agent_spots"]] == ["agent_company", "agent_contact", "agent_mobile"]
+    assert load_template(make_pretend_sample(), layout)["agent_spots"] == []      # no block: nothing to replace
+
+
+def test_without_a_choice_the_sample_agent_stays():
+    from conftest import make_pretend_sample
+    template = load_template(make_pretend_sample(agent=AGENT_IN_SAMPLE), layout)
+    text = page1_text(template, values_for(TRUCK, "40"))
+    assert all(line in text for line in AGENT_IN_SAMPLE)
+
+
+def test_chosen_agent_replaces_the_three_lines():
+    from conftest import make_pretend_sample
+    template = load_template(make_pretend_sample(agent=AGENT_IN_SAMPLE), layout)
+    chosen = layout.AGENT_CHOICES[0]                    # MALABAR RDC · Pacafic
+    values = document_values(TRUCK, Decimal("40"), Decimal("40"), "12-Oct-26", layout.DEFAULT_PRICES,
+                             "a", "b", agent=chosen, client=layout)
+    text = page1_text(template, values)
+    assert "MALABAR RDC" in text and "Contact person :Pacafic" in text and "Mobile :+243 995 527 463" in text
+    assert not any(line in text for line in AGENT_IN_SAMPLE)
+    assert "XX-TEST-001" in text                        # the truck's own values are still there
+
+
+def test_long_typed_agent_stays_inside_its_cell():
+    from conftest import make_pretend_sample
+    template = load_template(make_pretend_sample(agent=AGENT_IN_SAMPLE), layout)
+    agent = {"company": "A VERY LONG CLEARING AGENT COMPANY NAME SARL", "name": "Someone With A Long Name",
+             "mobile": "+243 000 000 000 / +243 111 111 111"}
+    values = document_values(TRUCK, Decimal("40"), Decimal("40"), "12-Oct-26", layout.DEFAULT_PRICES,
+                             "a", "b", agent=agent, client=layout)
+    doc = pymupdf.open(stream=build_pdf(template, values), filetype="pdf")
+    for spot in template["agent_spots"]:
+        left, right = spot["cell"]
+        boxes = [b for b in doc[0].search_for(values[spot["key"]]) if b.y0 < spot["baseline"] < b.y1 + 3]
+        assert boxes and all(b.x0 >= left and b.x1 <= right for b in boxes), spot["key"]

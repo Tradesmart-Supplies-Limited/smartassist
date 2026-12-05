@@ -19,10 +19,11 @@ PRETEND = {"driver": "TEST DRIVER", "passport": "XX000000", "horse": "AAA111ZM",
            "trailer1": "BBB222ZM", "trailer2": "NIL"}
 
 
-def make_pretend_sample(changes=None, spots=None, size=(842, 595)):
+def make_pretend_sample(changes=None, spots=None, size=(842, 595), agent=None):
     """A 3-page PDF with the sample's texts at the sample's spots, plus one junk page 4.
     `changes` replaces some texts, e.g. {"driver": "ANOTHER NAME"}, to pretend another truck.
-    `spots` and `size` pick another look, e.g. layout.SPOTS_LETTER and (792, 612) for BMS US Letter."""
+    `spots` and `size` pick another look, e.g. layout.SPOTS_LETTER and (792, 612) for BMS US Letter.
+    `agent` = (company, contact, mobile) adds an invented DRC clearance agent block on page 1."""
     doc = pymupdf.open()
     for _ in range(4):
         doc.new_page(width=size[0], height=size[1])
@@ -44,6 +45,14 @@ def make_pretend_sample(changes=None, spots=None, size=(842, 595)):
         # Table lines 15 points left and right of the text, to make a cell.
         for line_x in (left - 15, left + width + 15):
             page.draw_line((line_x, y - 11), (line_x, y + 11))
+    if agent:
+        page = doc[0]
+        for n, text in enumerate(("DRC Clearance Agent :",) + tuple(agent)):
+            y = 290 + 12 * n
+            width = pymupdf.get_text_length(text, fontsize=10)
+            page.insert_text((660 - width / 2, y + lift), text, fontsize=10)
+        for line_x in (560, 760):                       # the agent cell
+            page.draw_line((line_x, 280), (line_x, 340))
     return doc.tobytes()
 
 
