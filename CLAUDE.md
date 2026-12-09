@@ -186,7 +186,7 @@ Things learned while building:
   `resource()` finds assets inside the .exe. Tests: `tests\test_job.py` (invented data).
 - `desktop_app.py`: the Tkinter window only (redraws from the Job's state on every change; Step 3
   typing is checked 0.5 s after the last key; Generate runs in a thread). Colours only from
-  `assets\theme.toml` via `core\theme.py` (VERSION "2.5", released 2026-12-05 with the agent choice for BMS and GCK; keep it equal to AppVersion in installer.iss). Hidden test options: `SmartAssist.exe --check`
+  `assets\theme.toml` via `core\theme.py` (VERSION "2.5.1", 2026-12-09: GCK extra agent S.A.S CLEARING / Patient / +243 995 561 557, `agents.GCK_EXTRA_AGENTS`; keep it equal to AppVersion in installer.iss). Hidden test options: `SmartAssist.exe --check`
   (writes SmartAssist_check.txt to %TEMP%) and `--build <bms|gck> <sample> <excel> <folder>`.
 - `packaging\`: `make_icon.py` (PNG-in-ICO, no Pillow), `smartassist.spec` (PyInstaller one-folder, excludes
   streamlit/pyarrow), `installer.iss` (per-user install, no admin), `build_installer.bat` (tests -> icon ->
