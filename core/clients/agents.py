@@ -11,3 +11,8 @@ DRC_AGENTS = [
     {"company": "Cargo Congo", "name": "Benjamin", "mobile": "+243 853 288 730"},     # BMS sample YS-BMS09-003
     {"company": "S.A.S CLEARING", "name": "Benjamin", "mobile": "+243 853 288 730"},  # GCK sample YS-GCK03-026
 ]
+
+# Extra agents offered for GCK only (owner's request, 2026-12-09: "instead of me adding it every time").
+GCK_EXTRA_AGENTS = [
+    {"company": "S.A.S CLEARING", "name": "Patient", "mobile": "+243 995 561 557"},
+]

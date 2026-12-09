@@ -17,7 +17,7 @@ Each spot is (page, x, y, key, align) - see bms.py for the meaning.
 """
 from decimal import Decimal
 
-from core.clients.agents import DRC_AGENTS
+from core.clients.agents import DRC_AGENTS, GCK_EXTRA_AGENTS
 
 ID = "gck"
 NAME = "GCK"
@@ -133,7 +133,7 @@ TITLES = ["ROAD MANIFEST", "COMMERCIAL INVOICE", "PACKING LIST"]
 WEIGHT_SUFFIX = ""                     # packing list weight: "42", not "42MT"
 
 AGENTS = {}                            # the agent is kept as the sample shows it (GCK rule)...
-AGENT_CHOICES = DRC_AGENTS             # ...unless the manager picks another in Step 3 (owner, 2026-12-05)
+AGENT_CHOICES = DRC_AGENTS + GCK_EXTRA_AGENTS   # ...unless the manager picks another in Step 3 (owner, 2026-12-05/09)
 CLIENT_TONNAGE = None
 FIXED_TONNAGE = None                   # GCK keeps the choice of where tonnage and packages come from
 FIXED_PACKAGES = None

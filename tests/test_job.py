@@ -198,8 +198,10 @@ def test_agent_choice_needs_an_agent_block():
     assert "agent_company" not in job.check().jobs[0][1]
 
 
-def test_bms_and_gck_offer_the_same_agents():
-    # Owner's requests 2026-12-01 (BMS) and 2026-12-05 (GCK); S.A.S CLEARING is in the list.
+def test_agents_offered_to_bms_and_gck():
+    # Owner's requests 2026-12-01 (BMS), 2026-12-05 (GCK) and 2026-12-09 (S.A.S CLEARING / Patient for GCK).
     bms_agents, gck_agents = Job("bms").client.AGENT_CHOICES, Job("gck").client.AGENT_CHOICES
-    assert bms_agents == gck_agents
     assert [a["company"] for a in bms_agents] == ["MALABAR RDC", "Cargo Congo", "S.A.S CLEARING"]
+    assert gck_agents[:3] == bms_agents                 # GCK has the shared list, plus its own extra
+    assert gck_agents[3] == {"company": "S.A.S CLEARING", "name": "Patient", "mobile": "+243 995 561 557"}
+    assert len(bms_agents) == 3                         # the GCK extra is not offered for BMS

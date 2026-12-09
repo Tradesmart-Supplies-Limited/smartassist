@@ -10,7 +10,7 @@ SmartAssist is a normal Windows program (a desktop window). It works on this com
 is sent to the internet, and every figure is copied from the Excel or calculated by the program.
 
 ## Installing it on a laptop (once)
-1. Copy the installer (for example `SmartAssist_Setup_2.5.exe`) to the laptop (shared folder, USB stick or a private link) and
+1. Copy the installer (for example `SmartAssist_Setup_2.5.1.exe`) to the laptop (shared folder, USB stick or a private link) and
    double-click it.
 2. If Windows says "Windows protected your PC": click **More info → Run anyway** (the program is not
    digitally signed).
@@ -95,6 +95,7 @@ chosen in **Step 3 → DRC clearance agent**, for BMS and for GCK:
 - **MALABAR RDC** · Contact person Pacafic · Mobile +243 995 527 463
 - **Cargo Congo** · Contact person Benjamin · Mobile +243 853 288 730
 - **S.A.S CLEARING** · Contact person Benjamin · Mobile +243 853 288 730
+- **S.A.S CLEARING** · Contact person Patient · Mobile +243 995 561 557 (**GCK only**)
 - **Another agent**: type the company, the contact person and the mobile; all three are needed.
 The chosen agent is written on every truck's road manifest (both BMS looks and GCK). The "Clearance
 agent" column of the data check shows it. To add an agent to the list, edit `DRC_AGENTS` in
