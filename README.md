@@ -10,7 +10,7 @@ SmartAssist is a normal Windows program (a desktop window). It works on this com
 is sent to the internet, and every figure is copied from the Excel or calculated by the program.
 
 ## Installing it on a laptop (once)
-1. Copy the installer (for example `SmartAssist_Setup_2.5.1.exe`) to the laptop (shared folder, USB stick or a private link) and
+1. Copy the installer (for example `SmartAssist_Setup_2.5.2.exe`) to the laptop (shared folder, USB stick or a private link) and
    double-click it.
 2. If Windows says "Windows protected your PC": click **More info → Run anyway** (the program is not
    digitally signed).
@@ -61,7 +61,8 @@ If you choose an Excel as the sample PDF (or the other way round), it tells you 
 1. **Sample PDF.** Click "Choose file…" and pick any finished truck PDF in this client's format
    (for example `YS-BMS10-288.pdf`). A green tick confirms the layout was recognised. A red message
    lists what does not match (for example a missing title or a value in the wrong place).
-2. **Loading-order Excel.** Choose the Excel and check the sheet. The row with the column titles is
+2. **Loading-order Excel.** Choose the Excel and check the sheet. Both BMS loading-order formats are read,
+   including the "DRC LOADING ORDER" one (invoice column titled "INVOCE NUMBER", extra Trailer2 column). The row with the column titles is
    found automatically; "Column matching" opens by itself only if a column was not recognised.
 3. **Job details.**
    - Date on the documents (today unless you change it), typed as day/month/year and written like `12-Oct-26`.
