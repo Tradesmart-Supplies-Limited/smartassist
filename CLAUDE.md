@@ -22,6 +22,9 @@ One wrong number can delay an OGEFREM customs declaration, so correctness comes 
 - Excel: one sheet, title rows above, header around row 5. Columns: unnamed number column, S/N, Driver,
   Passport No., Horse Reg, Trailer Reg, Phone, PRODUCT, Tonnage (text like "42T"), No. OF PACKAGES, ETA,
   INVOICE No., EXIT BORDER. The header row is auto-detected and the user can correct it.
+  Also the BMS "DRC LOADING ORDER" Excel (owner, 2026-12-11): "DESTINATION: BMS", "Client Order No." and
+  "C.O.D No." in the title rows, an (often empty) "Trailer2 Reg" column, and the invoice column titled
+  "INVOCE NUMBER" (accepted via `bms.FIELDS` names "invocenumber" / "invoceno"; v2.5.2).
 - Sample PDF: page 1 ROAD MANIFEST, page 2 COMMERCIAL INVOICE, page 3 PACKING LIST.
   Pages 4-5 (inspection report) are ignored and never copied into the output.
 - Red text in the sample = what changes per truck. Black invoice values follow from them.
@@ -186,7 +189,7 @@ Things learned while building:
   `resource()` finds assets inside the .exe. Tests: `tests\test_job.py` (invented data).
 - `desktop_app.py`: the Tkinter window only (redraws from the Job's state on every change; Step 3
   typing is checked 0.5 s after the last key; Generate runs in a thread). Colours only from
-  `assets\theme.toml` via `core\theme.py` (VERSION "2.5.1", 2026-12-09: GCK extra agent S.A.S CLEARING / Patient / +243 995 561 557, `agents.GCK_EXTRA_AGENTS`; keep it equal to AppVersion in installer.iss). Hidden test options: `SmartAssist.exe --check`
+  `assets\theme.toml` via `core\theme.py` (VERSION "2.5.2", 2026-12-11: DRC LOADING ORDER Excel read; 2.5.1, 2026-12-09: GCK extra agent S.A.S CLEARING / Patient / +243 995 561 557, `agents.GCK_EXTRA_AGENTS`; keep it equal to AppVersion in installer.iss). Hidden test options: `SmartAssist.exe --check`
   (writes SmartAssist_check.txt to %TEMP%) and `--build <bms|gck> <sample> <excel> <folder>`.
 - `packaging\`: `make_icon.py` (PNG-in-ICO, no Pillow), `smartassist.spec` (PyInstaller one-folder, excludes
   streamlit/pyarrow), `installer.iss` (per-user install, no admin), `build_installer.bat` (tests -> icon ->

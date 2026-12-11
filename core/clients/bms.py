@@ -35,7 +35,8 @@ EXCEL_WORDS = ["BMS"]
 
 # ---- the Excel: field key -> (label shown in the app, usual column titles, simplified) ----
 FIELDS = {
-    "invoice_no": ("Invoice No.", ["invoiceno", "invoicenumber", "invoice"]),
+    "invoice_no": ("Invoice No.", ["invoiceno", "invoicenumber", "invoice",
+                                   "invocenumber", "invoceno"]),   # "INVOCE NUMBER" (DRC LOADING ORDER, 2026-12-11)
     "driver": ("Driver", ["driver", "drivername"]),
     "passport": ("Passport No.", ["passportno", "passport"]),
     "horse": ("Horse Reg", ["horsereg", "horse"]),

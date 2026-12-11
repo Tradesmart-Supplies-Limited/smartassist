@@ -205,3 +205,17 @@ def test_agents_offered_to_bms_and_gck():
     assert gck_agents[:3] == bms_agents                 # GCK has the shared list, plus its own extra
     assert gck_agents[3] == {"company": "S.A.S CLEARING", "name": "Patient", "mobile": "+243 995 561 557"}
     assert len(bms_agents) == 3                         # the GCK extra is not offered for BMS
+
+
+def test_drc_loading_order_with_invoce_number_column_is_read():
+    # The "DRC LOADING ORDER" Excel (owner, 2026-12-11) spells the column "INVOCE NUMBER" and adds an
+    # empty Trailer2 column: it must be read without any manual column matching.
+    titles = [t if t != "INVOICE No." else "INVOCE NUMBER" for t in TITLES]
+    job = Job("bms")
+    assert job.load_sample("sample.pdf", make_pretend_sample()).ok
+    step = job.load_excel("DRC LOADING ORDER.xlsx", excel([truck(1), truck(2)], titles,
+                                                          heading="DESTINATION: BMS"))
+    assert step.ok, step.error
+    assert job.mapping["invoice_no"] == "INVOCE NUMBER"
+    check = job.check()
+    assert len(check.jobs) == 2 and check.skipped == 0
